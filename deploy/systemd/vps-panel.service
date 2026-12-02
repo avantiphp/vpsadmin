@@ -1,0 +1,21 @@
+[Unit]
+Description=RunwayVPS Single-Node Control Panel (PHP 8.2+)
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=panel-user
+Group=panel-user
+WorkingDirectory=/opt/vps-panel
+Environment=PANEL_KEY_FILE=/etc/vps-panel/master.key
+Environment=SSH_PORT=22
+ExecStart=/usr/bin/php -S 127.0.0.1:8088 -t /opt/vps-panel/public
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/vps-panel/data
+
+[Install]
+WantedBy=multi-user.target

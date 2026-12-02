@@ -1,0 +1,6 @@
+{
+  "name": "RunwayVPS — Painel Single-Node",
+  "description": "Painel administrativo single-node estilo Runway para VPS Linux com telemetria, Docker Compose, proxy SSL, .env AES-256-GCM, bancos isolados, UFW e console auditado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
