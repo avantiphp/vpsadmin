@@ -27,7 +27,22 @@ O script `deploy/install.sh` é **idempotente** (pode ser reexecutado com segura
 
 ---
 
-## 3. Passo a Passo de Execução
+## 3. Link de Instalação e Execução
+
+- **Link direto do instalador:** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh)
+- **Link direto do wrapper UFW/Proxy:** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/deploy/bin/panel-wrapper.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/deploy/bin/panel-wrapper.sh)
+
+### Instalação Remota em Linha Única (`curl`)
+
+```bash
+# Instalação direta com porta SSH padrão (22)
+curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo -E bash
+
+# Ou informando porta SSH customizada
+curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo SSH_PORT=2222 bash
+```
+
+### Instalação a partir do Diretório Local (`/deploy`)
 
 ```bash
 # 1. Acesse o diretório de deploy na VPS

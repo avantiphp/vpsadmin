@@ -6,12 +6,32 @@ Painel de controle single-node para servidores VPS Linux (Ubuntu 22.04/24.04 LTS
 
 ## Sumário
 
-1. [Arquitetura e Diretórios](#arquitetura-e-diretórios)
-2. [Variáveis de Ambiente](#variáveis-de-ambiente)
-3. [Execução em Desenvolvimento e Produção](#execução-em-desenvolvimento-e-produção)
-4. [Módulos do Painel](#módulos-do-painel)
-5. [Segurança, RBAC e Auditoria](#segurança-rbac-e-auditoria)
-6. [Documentação Complementar](#documentação-complementar)
+1. [Link de Instalação na VPS](#link-de-instalação-na-vps)
+2. [Arquitetura e Diretórios](#arquitetura-e-diretórios)
+3. [Variáveis de Ambiente](#variáveis-de-ambiente)
+4. [Execução em Desenvolvimento e Produção](#execução-em-desenvolvimento-e-produção)
+5. [Módulos do Painel](#módulos-do-painel)
+6. [Segurança, RBAC e Auditoria](#segurança-rbac-e-auditoria)
+7. [Documentação Complementar](#documentação-complementar)
+
+---
+
+## Link de Instalação na VPS
+
+- **Link direto do script instalador (`install.sh`):** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh)
+- **Arquivo local no repositório:** [`deploy/install.sh`](deploy/install.sh)
+- **Guia completo passo a passo:** [`docs/INSTALACAO_VPS.md`](docs/INSTALACAO_VPS.md)
+
+Execute como `root` em **Ubuntu 22.04/24.04 LTS** ou **Debian 12**:
+
+```bash
+curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo -E bash
+```
+
+> Para preservar uma porta SSH customizada (diferente da porta `22`), defina `SSH_PORT`:
+> ```bash
+> curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo SSH_PORT=2222 bash
+> ```
 
 ---
 

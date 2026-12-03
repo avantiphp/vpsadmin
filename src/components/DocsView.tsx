@@ -1,10 +1,21 @@
 import React, { useState } from 'react';
-import { BookOpen, Lock, Server, ShieldCheck, Terminal } from 'lucide-react';
+import { BookOpen, Check, Copy, ExternalLink, Lock, Server, ShieldCheck, Terminal } from 'lucide-react';
 
 type DocTab = 'overview' | 'security' | 'vps' | 'api';
 
 export const DocsView: React.FC = () => {
   const [tab, setTab] = useState<DocTab>('overview');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app';
+  const installUrl = `${origin}/install.sh`;
+  const installCmd = `curl -fsSL ${installUrl} | sudo -E bash`;
+
+  function copyValue(key: string, value: string) {
+    navigator.clipboard?.writeText(value);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1500);
+  }
 
   return (
     <div className="space-y-6">
@@ -38,7 +49,7 @@ export const DocsView: React.FC = () => {
 
       {tab === 'overview' && (
         <div className="space-y-4">
-          <div className="bg-[#10141C] border border-[#1F2735] rounded-xl p-6 space-y-3">
+          <div className="bg-[#10141C] border border-[#1F2735] rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
               <BookOpen className="w-4 h-4 text-[#3B82F6]" />
               Arquitetura Single-Node RunwayVPS
@@ -46,6 +57,32 @@ export const DocsView: React.FC = () => {
             <p className="text-sm text-[#CBD5E1] leading-relaxed">
               Painel administrativo enxuto projetado para operar diretamente em uma única VPS Linux (Ubuntu 22.04/24.04 LTS ou Debian 12) com baixo consumo de memória, persistência SQLite em modo WAL e isolamento de aplicações e bancos na rede interna <code className="text-[#6EE7B7]">panel_internal_net</code>.
             </p>
+            <div className="pt-2 border-t border-[#1F2735] flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-[#94A3B8]">
+                Link direto do instalador:{' '}
+                <a
+                  href="/install.sh"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono text-[#38BDF8] hover:underline inline-flex items-center gap-1"
+                >
+                  {installUrl}
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyValue('overview-cmd', installCmd)}
+                className="px-3 py-1.5 rounded-lg bg-[#161D29] hover:bg-[#1E2738] border border-[#263144] text-xs text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                {copiedKey === 'overview-cmd' ? (
+                  <Check className="w-3.5 h-3.5 text-[#10B981]" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                Copiar comando curl
+              </button>
+            </div>
           </div>
 
           <div className="bg-[#10141C] border border-[#1F2735] rounded-xl overflow-hidden">
@@ -157,26 +194,60 @@ export const DocsView: React.FC = () => {
 
       {tab === 'vps' && (
         <div className="bg-[#10141C] border border-[#1F2735] rounded-xl p-6 space-y-4">
-          <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
-            <Terminal className="w-4 h-4 text-[#3B82F6]" />
-            Provisionamento em Ubuntu 22.04/24.04 LTS ou Debian 12
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+              <Terminal className="w-4 h-4 text-[#3B82F6]" />
+              Provisionamento em Ubuntu 22.04/24.04 LTS ou Debian 12
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="/install.sh"
+                download="install.sh"
+                className="px-3 py-1.5 rounded-lg bg-[#161D29] hover:bg-[#1E2738] border border-[#263144] text-xs font-medium text-[#38BDF8] inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                Baixar install.sh
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <button
+                type="button"
+                onClick={() => copyValue('vps-cmd', installCmd)}
+                className="px-3 py-1.5 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-xs font-medium text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                {copiedKey === 'vps-cmd' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                Copiar comando
+              </button>
+            </div>
           </div>
+
+          <div className="p-3.5 rounded-lg bg-[#090B0F] border border-[#1F2735] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[#94A3B8]">URL do instalador:</span>
+            <a
+              href="/install.sh"
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono text-[#38BDF8] hover:underline break-all"
+            >
+              {installUrl}
+            </a>
+          </div>
+
           <p className="text-xs text-[#94A3B8] leading-relaxed">
             O instalador <code className="text-[#CBD5E1]">deploy/install.sh</code> é idempotente: instala dependências PHP 8.2+ e Docker, cria o usuário não privilegiado <code className="text-[#CBD5E1]">panel-user</code>, valida <code className="text-[#CBD5E1]">/etc/sudoers.d/panel-wrapper</code> via <code className="text-[#CBD5E1]">visudo -cf</code>, ativa a trava SSH no UFW e registra a unidade <code className="text-[#CBD5E1]">vps-panel.service</code>.
           </p>
           <pre className="p-4 rounded-lg bg-[#090B0F] border border-[#1F2735] font-mono text-xs text-[#6EE7B7] overflow-x-auto">
-{`# Instalação idempotente na VPS
-cd /opt/vps-panel/deploy
-export SSH_PORT=22
-sudo -E bash install.sh
+{`# Instalação remota direta (Ubuntu 22.04/24.04 LTS ou Debian 12)
+${installCmd}
+
+# Ou informando porta SSH customizada (ex: 2222)
+curl -fsSL ${installUrl} | sudo SSH_PORT=2222 bash
 
 # Validação de sintaxe dos artefatos
-bash -n install.sh
-bash -n bin/panel-wrapper.sh
-php -l bin/maintenance-cli.php
+bash -n deploy/install.sh
+bash -n deploy/bin/panel-wrapper.sh
+php -l deploy/bin/maintenance-cli.php
 
 # Execução manual da manutenção (backup 7d + prune Docker)
-php bin/maintenance-cli.php --all`}
+php deploy/bin/maintenance-cli.php --all`}
           </pre>
         </div>
       )}

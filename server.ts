@@ -126,6 +126,28 @@ async function startServer(): Promise<void> {
   app.set('trust proxy', true);
   app.use(express.json({ limit: '512kb' }));
 
+  // Public VPS installer script endpoints
+  const deployRoot = path.resolve(process.cwd(), 'deploy');
+  app.get('/install.sh', (_req, res) => {
+    const filePath = path.resolve(deployRoot, 'install.sh');
+    if (!filePath.startsWith(deployRoot + path.sep) || !fs.existsSync(filePath)) {
+      res.status(404).type('text/plain').send('Installer not found.');
+      return;
+    }
+    res.setHeader('Content-Type', 'text/x-shellscript; charset=utf-8');
+    res.sendFile(filePath);
+  });
+
+  app.get('/deploy/bin/panel-wrapper.sh', (_req, res) => {
+    const filePath = path.resolve(deployRoot, 'bin', 'panel-wrapper.sh');
+    if (!filePath.startsWith(deployRoot + path.sep) || !fs.existsSync(filePath)) {
+      res.status(404).type('text/plain').send('Wrapper not found.');
+      return;
+    }
+    res.setHeader('Content-Type', 'text/x-shellscript; charset=utf-8');
+    res.sendFile(filePath);
+  });
+
   // Public auth status & bootstrap endpoints
   app.get('/api/auth/status', (req, res) => {
     const countRow = db.prepare('SELECT COUNT(*) as total FROM users').get() as { total: number };
