@@ -29,30 +29,36 @@ O script `deploy/install.sh` é **idempotente** (pode ser reexecutado com segura
 
 ## 3. Link de Instalação e Execução
 
-- **Link direto do instalador:** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh)
+- **Repositório GitHub:** [https://github.com/avantiphp/vpsadmin](https://github.com/avantiphp/vpsadmin)
+- **Link direto do instalador (GitHub):** [https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh](https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh)
+- **Link direto do instalador (Instância App):** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh)
 - **Link direto do wrapper UFW/Proxy:** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/deploy/bin/panel-wrapper.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/deploy/bin/panel-wrapper.sh)
 
-### Instalação Remota em Linha Única (`curl`)
+### Instalação Direta do GitHub em Linha Única (`curl`)
 
 ```bash
-# Instalação direta com porta SSH padrão (22)
-curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo -E bash
+# Instalação direta do GitHub com porta SSH padrão (22)
+curl -fsSL https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh | sudo -E bash
 
 # Ou informando porta SSH customizada
-curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo SSH_PORT=2222 bash
+curl -fsSL https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh | sudo SSH_PORT=2222 bash
 ```
 
-### Instalação a partir do Diretório Local (`/deploy`)
+### Instalação via `git clone` (GitHub)
 
 ```bash
-# 1. Acesse o diretório de deploy na VPS
-cd /opt/vps-panel/deploy
+# 1. Clone o repositório na VPS
+git clone https://github.com/avantiphp/vpsadmin.git /opt/vpsadmin
 
-# 2. Defina a porta SSH caso não utilize a porta 22
-export SSH_PORT=22
+# 2A. Para rodar o kit nativo PHP + systemd (porta 8088):
+cd /opt/vpsadmin/deploy
+sudo SSH_PORT=22 bash install.sh
 
-# 3. Execute o instalador idempotente como root
-sudo -E bash install.sh
+# 2B. Ou para rodar o painel web completo Node.js 22+ + React (porta 3000):
+cd /opt/vpsadmin
+npm install
+npm run build
+PANEL_MASTER_KEY="$(openssl rand -base64 32)" npm start
 ```
 
 ### Validação de Integridade

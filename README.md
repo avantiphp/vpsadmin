@@ -18,20 +18,30 @@ Painel de controle single-node para servidores VPS Linux (Ubuntu 22.04/24.04 LTS
 
 ## Link de Instalação na VPS
 
-- **Link direto do script instalador (`install.sh`):** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh)
+- **Repositório GitHub:** [https://github.com/avantiphp/vpsadmin](https://github.com/avantiphp/vpsadmin)
+- **Instalador direto do GitHub (`install.sh`):** [https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh](https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh)
+- **Link alternativo da instância hospedada:** [https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh](https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh)
 - **Arquivo local no repositório:** [`deploy/install.sh`](deploy/install.sh)
 - **Guia completo passo a passo:** [`docs/INSTALACAO_VPS.md`](docs/INSTALACAO_VPS.md)
 
-Execute como `root` em **Ubuntu 22.04/24.04 LTS** ou **Debian 12**:
+### Instalação rápida via GitHub (`Ubuntu 22.04/24.04 LTS` ou `Debian 12`)
 
 ```bash
-curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo -E bash
+# Opção 1: Instalador idempotente direto do GitHub (kit nativo PHP + systemd + Docker + UFW)
+curl -fsSL https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh | sudo -E bash
+
+# Para preservar uma porta SSH customizada (diferente da porta 22), defina SSH_PORT:
+curl -fsSL https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh | sudo SSH_PORT=2222 bash
 ```
 
-> Para preservar uma porta SSH customizada (diferente da porta `22`), defina `SSH_PORT`:
-> ```bash
-> curl -fsSL https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app/install.sh | sudo SSH_PORT=2222 bash
-> ```
+```bash
+# Opção 2: Clonar o repositório completo do GitHub e rodar o painel web (Node 22+ na porta 3000)
+git clone https://github.com/avantiphp/vpsadmin.git /opt/vpsadmin
+cd /opt/vpsadmin
+npm install
+npm run build
+PANEL_MASTER_KEY="$(openssl rand -base64 32)" npm start
+```
 
 ---
 

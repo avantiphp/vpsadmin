@@ -9,6 +9,9 @@ KEY_FILE="${KEY_DIR}/master.key"
 SUDOERS_FILE="/etc/sudoers.d/panel-wrapper"
 SERVICE_FILE="/etc/systemd/system/vps-panel.service"
 SSH_PORT="${SSH_PORT:-22}"
+REPO_URL="${REPO_URL:-https://github.com/avantiphp/vpsadmin.git}"
+REPO_BRANCH="${REPO_BRANCH:-main}"
+RAW_BASE_URL="${RAW_BASE_URL:-https://raw.githubusercontent.com/avantiphp/vpsadmin/${REPO_BRANCH}}"
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "Execute este instalador como root." >&2
@@ -19,7 +22,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 apt-get update -y
 apt-get install -y --no-install-recommends \
-  ca-certificates curl gnupg lsb-release sqlite3 ufw \
+  ca-certificates curl git gnupg lsb-release sqlite3 ufw \
   php-cli php-sqlite3 php-curl php-mbstring php-openssl
 
 # Docker Engine + Compose Plugin (idempotente)
@@ -53,11 +56,44 @@ if [[ ! -f "${KEY_FILE}" ]]; then
 fi
 
 install -d -m 0755 -o "${PANEL_USER}" -g "${PANEL_USER}" "${PANEL_DIR}"
+install -d -m 0755 -o "${PANEL_USER}" -g "${PANEL_USER}" "${PANEL_DIR}/bin" "${PANEL_DIR}/public"
 install -d -m 0750 -o "${PANEL_USER}" -g "${PANEL_USER}" "${PANEL_DIR}/data" "${PANEL_DIR}/data/backups"
 
-# Wrapper privilegiado com permissao restrita
+# Sincroniza artefatos do diretorio local ou diretamente do GitHub (avantiphp/vpsadmin)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
+DEPLOY_SRC=""
+TMP_CLONE=""
+
 if [[ -f "./bin/panel-wrapper.sh" ]]; then
-  install -m 0755 -o root -g root "./bin/panel-wrapper.sh" "/usr/local/bin/panel-wrapper.sh"
+  DEPLOY_SRC="$(pwd)"
+elif [[ -f "${SCRIPT_DIR}/bin/panel-wrapper.sh" ]]; then
+  DEPLOY_SRC="${SCRIPT_DIR}"
+else
+  TMP_CLONE="$(mktemp -d)"
+  if git clone --depth 1 --branch "${REPO_BRANCH}" "${REPO_URL}" "${TMP_CLONE}/repo" >/dev/null 2>&1 && [[ -d "${TMP_CLONE}/repo/deploy" ]]; then
+    DEPLOY_SRC="${TMP_CLONE}/repo/deploy"
+  fi
+fi
+
+if [[ -n "${DEPLOY_SRC}" && -f "${DEPLOY_SRC}/bin/panel-wrapper.sh" ]]; then
+  install -m 0755 -o root -g root "${DEPLOY_SRC}/bin/panel-wrapper.sh" "/usr/local/bin/panel-wrapper.sh"
+  if [[ -f "${DEPLOY_SRC}/bin/maintenance-cli.php" ]]; then
+    install -m 0755 -o "${PANEL_USER}" -g "${PANEL_USER}" "${DEPLOY_SRC}/bin/maintenance-cli.php" "${PANEL_DIR}/bin/maintenance-cli.php"
+  fi
+  if [[ -d "${DEPLOY_SRC}/php" ]]; then
+    cp -a "${DEPLOY_SRC}/php" "${PANEL_DIR}/"
+    chown -R "${PANEL_USER}:${PANEL_USER}" "${PANEL_DIR}/php"
+  fi
+else
+  curl -fsSL "${RAW_BASE_URL}/deploy/bin/panel-wrapper.sh" -o "/usr/local/bin/panel-wrapper.sh" && \
+    chmod 0755 "/usr/local/bin/panel-wrapper.sh" && \
+    chown root:root "/usr/local/bin/panel-wrapper.sh" || true
+  curl -fsSL "${RAW_BASE_URL}/deploy/bin/maintenance-cli.php" -o "${PANEL_DIR}/bin/maintenance-cli.php" && \
+    chown "${PANEL_USER}:${PANEL_USER}" "${PANEL_DIR}/bin/maintenance-cli.php" || true
+fi
+
+if [[ -n "${TMP_CLONE}" && -d "${TMP_CLONE}" ]]; then
+  rm -rf "${TMP_CLONE}"
 fi
 
 # Sudoers validado com visudo -cf

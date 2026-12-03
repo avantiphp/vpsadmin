@@ -8,6 +8,9 @@ export const DocsView: React.FC = () => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://ais-pre-bcegfdn3ibquelz6yypjto-110969285225.us-east1.run.app';
+  const repoUrl = 'https://github.com/avantiphp/vpsadmin';
+  const githubInstallUrl = 'https://raw.githubusercontent.com/avantiphp/vpsadmin/main/deploy/install.sh';
+  const githubInstallCmd = `curl -fsSL ${githubInstallUrl} | sudo -E bash`;
   const installUrl = `${origin}/install.sh`;
   const installCmd = `curl -fsSL ${installUrl} | sudo -E bash`;
 
@@ -57,31 +60,59 @@ export const DocsView: React.FC = () => {
             <p className="text-sm text-[#CBD5E1] leading-relaxed">
               Painel administrativo enxuto projetado para operar diretamente em uma única VPS Linux (Ubuntu 22.04/24.04 LTS ou Debian 12) com baixo consumo de memória, persistência SQLite em modo WAL e isolamento de aplicações e bancos na rede interna <code className="text-[#6EE7B7]">panel_internal_net</code>.
             </p>
-            <div className="pt-2 border-t border-[#1F2735] flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-[#94A3B8]">
-                Link direto do instalador:{' '}
-                <a
-                  href="/install.sh"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-[#38BDF8] hover:underline inline-flex items-center gap-1"
+            <div className="pt-2 border-t border-[#1F2735] flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs text-[#94A3B8]">
+                  GitHub oficial:{' '}
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-[#38BDF8] hover:underline inline-flex items-center gap-1"
+                  >
+                    {repoUrl}
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyValue('overview-gh-cmd', githubInstallCmd)}
+                  className="px-3 py-1.5 rounded-lg bg-[#161D29] hover:bg-[#1E2738] border border-[#263144] text-xs text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
-                  {installUrl}
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                  {copiedKey === 'overview-gh-cmd' ? (
+                    <Check className="w-3.5 h-3.5 text-[#10B981]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  Copiar comando GitHub
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => copyValue('overview-cmd', installCmd)}
-                className="px-3 py-1.5 rounded-lg bg-[#161D29] hover:bg-[#1E2738] border border-[#263144] text-xs text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-              >
-                {copiedKey === 'overview-cmd' ? (
-                  <Check className="w-3.5 h-3.5 text-[#10B981]" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-                Copiar comando curl
-              </button>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs text-[#94A3B8]">
+                  Espelho direto do painel:{' '}
+                  <a
+                    href="/install.sh"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-[#6EE7B7] hover:underline inline-flex items-center gap-1"
+                  >
+                    {installUrl}
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyValue('overview-cmd', installCmd)}
+                  className="px-3 py-1.5 rounded-lg bg-[#161D29] hover:bg-[#1E2738] border border-[#263144] text-xs text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                >
+                  {copiedKey === 'overview-cmd' ? (
+                    <Check className="w-3.5 h-3.5 text-[#10B981]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  Copiar comando espelho
+                </button>
+              </div>
             </div>
           </div>
 
@@ -210,44 +241,70 @@ export const DocsView: React.FC = () => {
               </a>
               <button
                 type="button"
-                onClick={() => copyValue('vps-cmd', installCmd)}
+                onClick={() => copyValue('vps-cmd', githubInstallCmd)}
                 className="px-3 py-1.5 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-xs font-medium text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 {copiedKey === 'vps-cmd' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                Copiar comando
+                Copiar comando GitHub
               </button>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-[#090B0F] border border-[#1F2735] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[#94A3B8]">URL do instalador:</span>
-            <a
-              href="/install.sh"
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono text-[#38BDF8] hover:underline break-all"
-            >
-              {installUrl}
-            </a>
+          <div className="p-3.5 rounded-lg bg-[#090B0F] border border-[#1F2735] space-y-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[#94A3B8]">Repositório GitHub:</span>
+              <a
+                href={repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-[#38BDF8] hover:underline break-all"
+              >
+                {repoUrl}
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[#94A3B8]">Instalador direto (GitHub):</span>
+              <a
+                href={githubInstallUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-[#38BDF8] hover:underline break-all"
+              >
+                {githubInstallUrl}
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[#94A3B8]">Espelho local (/install.sh):</span>
+              <a
+                href="/install.sh"
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-[#6EE7B7] hover:underline break-all"
+              >
+                {installUrl}
+              </a>
+            </div>
           </div>
 
           <p className="text-xs text-[#94A3B8] leading-relaxed">
             O instalador <code className="text-[#CBD5E1]">deploy/install.sh</code> é idempotente: instala dependências PHP 8.2+ e Docker, cria o usuário não privilegiado <code className="text-[#CBD5E1]">panel-user</code>, valida <code className="text-[#CBD5E1]">/etc/sudoers.d/panel-wrapper</code> via <code className="text-[#CBD5E1]">visudo -cf</code>, ativa a trava SSH no UFW e registra a unidade <code className="text-[#CBD5E1]">vps-panel.service</code>.
           </p>
           <pre className="p-4 rounded-lg bg-[#090B0F] border border-[#1F2735] font-mono text-xs text-[#6EE7B7] overflow-x-auto">
-{`# Instalação remota direta (Ubuntu 22.04/24.04 LTS ou Debian 12)
-${installCmd}
+{`# Instalação remota direta do GitHub (Ubuntu 22.04/24.04 LTS ou Debian 12)
+${githubInstallCmd}
 
 # Ou informando porta SSH customizada (ex: 2222)
-curl -fsSL ${installUrl} | sudo SSH_PORT=2222 bash
+curl -fsSL ${githubInstallUrl} | sudo SSH_PORT=2222 bash
+
+# Ou clonando o repositório completo para rodar o painel Node.js (porta 3000)
+git clone ${repoUrl}.git /opt/vpsadmin
+cd /opt/vpsadmin && npm install && npm run build
+PANEL_MASTER_KEY="$(openssl rand -base64 32)" npm start
 
 # Validação de sintaxe dos artefatos
 bash -n deploy/install.sh
 bash -n deploy/bin/panel-wrapper.sh
-php -l deploy/bin/maintenance-cli.php
-
-# Execução manual da manutenção (backup 7d + prune Docker)
-php deploy/bin/maintenance-cli.php --all`}
+php -l deploy/bin/maintenance-cli.php`}
           </pre>
         </div>
       )}
